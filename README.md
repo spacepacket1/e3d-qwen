@@ -22,9 +22,11 @@ time slice, launchd files that keep both running, and the guard rails that stop 
   time, at most once per hour (or per N-minute bucket), with timeouts that kill the whole process group. Cheap
   background jobs can run alongside. `touch state/MAINTENANCE` pauses everything.
 - **launchd templates and an installer** (`launchd/`, `install.sh`, `uninstall.sh`): dry run by default.
-- **A training gate** (`training/training_gate.py`): decides whether a LoRA retrain is due, and the eval-loss check
-  that rolls back a worse adapter.
-- **Tests** (`tests/`): 48 tests, including one that checks the scheduler picks the same window as the original
+- **Adapter retraining** (`training/`, see [`docs/training.md`](docs/training.md)): `run_training.py` pauses the
+  scheduler, stops the server, trains each agent's LoRA adapter, rolls it back if the test loss got more than 5%
+  worse, otherwise swaps it in atomically, then brings the server back. A gate skips retrains when there is no
+  meaningful new data. You supply a small data hook per agent; `example_extract.py` shows how.
+- **Tests** (`tests/`): 77 tests, including one that checks the scheduler picks the same window as the original
   bash runner for every minute of a day.
 
 ## Quickstart
@@ -115,7 +117,9 @@ Not yet verified:
 Not included yet:
 
 - **Adapters.** They were trained on e3d's own data. Whether to publish them is undecided.
-- **Training scripts** (scout, harvest, maps, story) with configurable paths. Only the gate is here for now.
+- **e3d's own data hooks** for the scout, harvest, maps and story adapters (they read private databases). The
+  training pipeline is here and configurable; you write the hook for your data.
+- A **real training run** has not been done through the new scripts. The tests use a fake `mlx_lm.lora`.
 
 ## Reference numbers
 

@@ -1,0 +1,50 @@
+# e3d-qwen training config. Copy to training.toml and edit:
+#   python3 training/train_adapter.py check --config training/training.toml
+#   python3 training/run_training.py --config training/training.toml --dry-run     # extract + gate only
+#   python3 training/run_training.py --config training/training.toml               # the real thing
+#
+# Run it weekly from your own cron/launchd job. Training needs the GPU memory, so run_training.py pauses the
+# scheduler (state/MAINTENANCE), waits for the server to go quiet, stops the server, trains, restarts it.
+#
+# ${VAR} and ~ are expanded. E3D_QWEN_HOME defaults to the folder above this file's folder.
+
+[training]
+model = "mlx-community/Qwen2.5-7B-Instruct-4bit"       # must match the server's LLM_MODEL
+state_dir = "${E3D_QWEN_HOME}/state"                  # MUST be the same as state_dir in scheduler/windows.toml
+runs_log = "${E3D_QWEN_HOME}/state/training_runs.jsonl"  # one line per run; the gate and the regression check read it
+adapters_dir = "${E3D_QWEN_HOME}/adapters"            # adapters/<adapter_name>, the paths your harnesses point at
+data_dir = "${E3D_QWEN_HOME}/data"                    # data/<agent>/{train,valid,test}.jsonl
+health_url = "http://127.0.0.1:5050/health"
+min_free_gb = 10
+regression_tolerance = 0.05                           # discard a new adapter whose test loss is >5% worse
+drain_timeout_seconds = 2700                          # how long to wait for a running window to finish
+# The launchd label install.sh gave the server (prefix + "-server"). Empty = don't stop/start the server.
+server_label = "ai.e3d.qwen-server"
+path = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+
+# One [[agent]] per adapter. The extract_command is YOUR data hook: it must write
+#   $DATA_DIR/train.jsonl, valid.jsonl, test.jsonl   (mlx_lm chat or text format, one JSON object per line)
+# and may write $DATA_DIR/label_dist.json with {"real_count": N, ...}, which the gate uses to decide whether
+# there is enough new data to be worth retraining. $AGENT, $DATA_DIR and $E3D_QWEN_HOME are set for the hook.
+# training/example_extract.py shows the smallest possible hook.
+
+[[agent]]
+name = "scout"
+# adapter_name = "scout_v1"                           # default: <name>_v1
+cwd = "~/e3d-trade"
+extract_command = ["python3", "${E3D_QWEN_HOME}/training/example_extract.py", "--input", "~/e3d-trade/data/scout_examples.jsonl"]
+max_seq_length = 2048
+
+[[agent]]
+name = "maps"
+cwd = "~/e3d-maps"
+extract_command = ["python3", "${E3D_QWEN_HOME}/training/example_extract.py", "--input", "~/e3d-maps/training/exports/examples.jsonl"]
+max_seq_length = 4096
+# Other knobs, shown with their defaults:
+# min_train_examples = 10
+# num_epochs = 3
+# learning_rate = 5e-6
+# batch_size = 1
+# rank = 8
+# scale = 20.0
+# dropout = 0.0

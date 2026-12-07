@@ -6,6 +6,7 @@ import time
 import unittest
 from datetime import datetime
 from pathlib import Path
+from unittest import mock
 
 import e3d_qwen_scheduler as S
 
@@ -119,8 +120,8 @@ class ConfigTests(unittest.TestCase):
 
     def test_example_config_is_valid(self):
         example = Path(__file__).resolve().parent.parent / "scheduler" / "windows.example.toml"
-        os.environ.setdefault("E3D_QWEN_HOME", "/tmp/e3d-qwen-test")
-        settings, windows = S.load_config(example)
+        with mock.patch.dict(os.environ, {"E3D_QWEN_HOME": "/tmp/e3d-qwen-test"}):
+            settings, windows = S.load_config(example)
         self.assertEqual([w.name for w in windows if not w.exclusive], ["corp-fitsignal"])
         self.assertIn("trade", [w.name for w in windows])
 
