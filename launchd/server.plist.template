@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>{{LABEL_SERVER}}</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>{{E3D_QWEN_HOME}}/server/start-server.sh</string>
+  </array>
+  <key>WorkingDirectory</key><string>{{E3D_QWEN_HOME}}/server</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>E3D_QWEN_HOME</key><string>{{E3D_QWEN_HOME}}</string>
+    <key>LLM_MODEL</key><string>{{MODEL}}</string>
+    <key>LLM_HOST</key><string>{{HOST}}</string>
+    <key>LLM_PORT</key><string>{{PORT}}</string>
+    <key>PATH</key><string>{{PATH}}</string>
+    <key>PYTHONUNBUFFERED</key><string>1</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>30</integer>
+  <!-- The server writes its request events (JSON lines) to stderr. -->
+  <key>StandardOutPath</key><string>{{LOGS}}/server.out.log</string>
+  <key>StandardErrorPath</key><string>{{LOGS}}/server.err.log</string>
+</dict>
+</plist>

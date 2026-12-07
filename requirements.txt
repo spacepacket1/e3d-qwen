@@ -1,0 +1,4 @@
+# Versions below are the set the server was run and tested with (Python 3.14, Apple Silicon).
+# mlx-lm pulls in mlx and transformers; pin it so a fresh install behaves like the tested one.
+flask>=3.1,<4
+mlx-lm==0.30.5

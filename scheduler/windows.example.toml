@@ -1,0 +1,75 @@
+# e3d-qwen scheduler config. Copy to windows.toml and edit; `check` validates it:
+#   python3 scheduler/e3d_qwen_scheduler.py check --config scheduler/windows.toml
+#
+# One Qwen server generates for one job at a time, so jobs take turns in time slices ("windows").
+# Rules (same as the original bash runner):
+#   * exclusive windows are tried in FILE ORDER. The first whose time rule matches owns that minute;
+#     it runs at most once per hour. A later window never "falls through" if an earlier one already ran.
+#   * background windows (exclusive = false) are checked every tick, in addition to the above.
+#   * `command` is an argument list (no shell). Use ["bash", "-lc", "..."] if you need shell features.
+#   * Secrets belong in an env_file (KEY=VALUE lines), never in this file.
+#   * ${VAR} / ~ are expanded in cwd, env values and env_file. Set E3D_QWEN_HOME in the launchd plist.
+
+[scheduler]
+state_dir = "${E3D_QWEN_HOME}/state"       # MAINTENANCE flag, WINDOW_ACTIVE marker and run history live here
+health_url = "http://127.0.0.1:5050/health"
+health_wait_seconds = 300                  # wait this long for the server before a window, then go anyway
+tick_seconds = 60
+# launchd starts jobs with a minimal PATH; list where node/python live on your Mac:
+path = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+
+# --- exclusive windows, in priority order ---------------------------------------------------------
+
+[[window]]
+name = "trade"                             # e3d-trade: scout then harvest agents, 4x a day
+hours = [0, 6, 12, 18]
+minutes = [0, 16]
+cwd = "~/e3d-trade"
+command = ["node", "pipeline.js", "--once"]
+[window.env]
+LLM_BASE_URL = "http://127.0.0.1:5050"
+LLM_MODEL = "mlx-community/Qwen2.5-7B-Instruct-4bit"
+LLM_TOOL_USE_OVERRIDE = "0"
+SCOUT_ADAPTER_PATH = "${E3D_QWEN_HOME}/adapters/scout_v1"
+HARVEST_ADAPTER_PATH = "${E3D_QWEN_HOME}/adapters/harvest_v1"
+
+[[window]]
+name = "pilot-discover"                    # e3d-pilot: nightly fleet discovery (runs from cron today,
+hours = [2]                                # outside any window; this puts it in the queue properly)
+minutes = [0, 34]
+cwd = "~/e3d-pilot"
+command = ["ops/run/run-fleet-discover.sh"]
+
+[[window]]
+name = "corp-discovery"                    # e3d-corp: daily evidence + opportunity pass
+hours = [7]
+minutes = [0, 34]
+cwd = "~/e3d-corp"
+env_file = "~/e3d-corp/.e3d-corp/instance/YOUR_INSTANCE/YOUR_INSTANCE.env"   # secrets live here
+command = ["node", "bin/e3d-corp", "run", "--instance", "YOUR_INSTANCE"]
+
+[[window]]
+name = "maps"                              # e3d-maps: the rest of every hour's first half
+minutes = [0, 34]
+cwd = "~/e3d-maps"
+timeout_minutes = 33
+command = ["python3", "-m", "agents.scheduler", "--once"]
+[window.env]
+MAPS_ADAPTER_PATH = "${E3D_QWEN_HOME}/adapters/maps_v1"
+MAPS_ADAPTER_NAME = "maps-v0.1"
+
+# Add your own exclusive windows here, e.g. a second half-hour slot:
+# [[window]]
+# name = "my-job"
+# minutes = [34, 58]
+# command = ["python3", "my_job.py"]
+
+# --- background windows (checked every tick) -----------------------------------------------------
+
+[[window]]
+name = "corp-fitsignal"                    # cheap check; only calls Qwen when there is something to promote
+exclusive = false
+every_minutes = 15                         # at most once per 15-minute bucket
+cwd = "~/e3d-corp"
+env_file = "~/e3d-corp/.e3d-corp/instance/YOUR_INSTANCE/YOUR_INSTANCE.env"
+command = ["node", "ops/reports/promoteOppscanFitSignals.js", "--instance", "YOUR_INSTANCE"]

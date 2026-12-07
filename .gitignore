@@ -1,0 +1,11 @@
+.local/
+*.log
+*.pid
+.venv/
+__pycache__/
+.env
+*.env
+!*.env.example
+adapters*/
+data/
+*.jsonl
