@@ -54,4 +54,5 @@ launchd *LaunchAgents* start when your user logs in, not at boot. For a Mac mini
 
 - A clean install on a second Mac, and the server running the base model through the scheduler end to end.
 - `launchctl bootstrap` loading of the rendered agents (tested with `--no-load` only).
-- That your harnesses give useful results on the base model with no adapter.
+- That your harnesses give useful results on the base model with no adapter. A first check is in
+  [`base-model-check.md`](base-model-check.md): format works for harvest and maps, scout is unproven.

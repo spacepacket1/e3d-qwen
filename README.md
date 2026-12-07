@@ -26,7 +26,9 @@ time slice, launchd files that keep both running, and the guard rails that stop 
   scheduler, stops the server, trains each agent's LoRA adapter, rolls it back if the test loss got more than 5%
   worse, otherwise swaps it in atomically, then brings the server back. A gate skips retrains when there is no
   meaningful new data. You supply a small data hook per agent; `example_extract.py` shows how.
-- **Tests** (`tests/`): 77 tests, including one that checks the scheduler picks the same window as the original
+- **An eval** (`tools/eval_adapters.py`): replays held-out examples against the base model and against each adapter and
+  scores both, so you can check a harness works on your Mac before you train anything.
+- **Tests** (`tests/`): 92 tests, including one that checks the scheduler picks the same window as the original
   bash runner for every minute of a day.
 
 ## Quickstart
@@ -97,7 +99,7 @@ LaunchAgents start at login, not boot. For a Mac mini with no screen, turn on au
 ## Develop
 
 ```sh
-PYTHONPATH=server:scheduler:training python3 -m unittest discover -s tests
+PYTHONPATH=server:scheduler:training:tools python3 -m unittest discover -s tests
 ```
 
 The server tests need `flask` and `mlx-lm` from `requirements.txt` for anything that imports the server itself; the
@@ -112,7 +114,9 @@ Not yet verified:
 
 - a clean install on a second Mac, and `launchctl bootstrap` loading (tested with `--no-load` only)
 - that each harness gives useful results on the **base model with no adapter**. The reference machine runs adapters
-  trained on its own data.
+  trained on its own data. A first check ([`docs/base-model-check.md`](docs/base-model-check.md)) found harvest and
+  maps produce well-formed output on the base model; scout was not shown to work (it rambled, and one of two replies did
+  not parse). Quality of decisions was not measured.
 
 Not included yet:
 
