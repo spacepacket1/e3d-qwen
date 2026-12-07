@@ -110,9 +110,14 @@ scheduler, loop guard, prompt cache and training gate tests need only the standa
 Working and tested: the scheduler, the installer (apply, repeat apply, backup of changed plists, uninstall, in a
 sandbox), the server defaults.
 
+Verified on a fresh clone with a new venv: the install dry run, the server answering the quickstart request, and the
+prompt cache (a 9.7k-token prompt took 26.7 s the first time and 0.33 s when only the last line changed). That test
+found, and `requirements.txt` now fixes, a version problem: an unpinned `mlx` made every request fail.
+
 Not yet verified:
 
-- a clean install on a second Mac, and `launchctl bootstrap` loading (tested with `--no-load` only)
+- a full `./install.sh --apply` on a second Mac, and `launchctl bootstrap` loading (tested with `--no-load` only; the
+  dry run was tested beside a live install, where it correctly refuses to proceed)
 - that each harness gives useful results on the **base model with no adapter**. The reference machine runs adapters
   trained on its own data. A first check ([`docs/base-model-check.md`](docs/base-model-check.md)) found harvest and
   maps produce well-formed output on the base model; scout was not shown to work (it rambled, and one of two replies did

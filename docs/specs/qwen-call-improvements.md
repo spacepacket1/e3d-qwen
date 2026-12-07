@@ -44,6 +44,26 @@ no reuse for that reason.
 **Estimate, not a measurement:** if the 168 large calls come in groups of four or more per context, as the burst above
 did, reordering saves roughly 8,000 to 9,000 s a day, about a third of all GPU time.
 
+## Replay of a real maps cycle (2026-12-07)
+
+After the experiment above, I implemented the change behind `MAPS_CONTEXT_FIRST` in e3d-maps and replayed the 8
+questions of a real cycle (real context fetched read-only, real agent prompts, the maps adapter, production sampling,
+scheduler paused). The same 8 questions were sent in both layouts:
+
+| Layout | Total time | Prompt tokens reused | Output valid |
+|---|---|---|---|
+| Agent prompt first (current) | 560 s | 14% | 8 of 8 |
+| Context first | 83 s | 87% | 8 of 8 |
+
+The real context was 43.6k characters, all of it `recent_stories`; the other six keys were empty that day. Prefix sharing
+across the 8 prompts, measured without the GPU, went from 24% to 98% of characters.
+
+**What this does not show:** all 8 replies were `null` ("no signal") in both layouts, so the comparison cannot say
+whether the reordered prompt changes decisions when there is a signal to find. It shows the speedup is real on real
+prompts and that the reordered prompt still parses. Replies were also cleaner: the default layout produced Markdown
+fences and trailing commentary on some replies; context-first did not. Before enabling on a live runner, compare a day
+of output validity and signal counts.
+
 ## Changes
 
 ### A. e3d-maps: context first (highest value)

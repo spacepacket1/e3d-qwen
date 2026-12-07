@@ -1,4 +1,8 @@
 # Versions below are the set the server was run and tested with (Python 3.14, Apple Silicon).
 # mlx-lm pulls in mlx and transformers; pin it so a fresh install behaves like the tested one.
 flask>=3.1,<4
+# mlx-lm does not pin mlx. A fresh install picked up mlx 0.32.5 and every request failed with
+# "There is no Stream(gpu, 0) in current thread" (the server handles requests on Flask worker threads).
+# mlx 0.30.3 is the tested version.
+mlx==0.30.3
 mlx-lm==0.30.5
