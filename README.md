@@ -5,12 +5,7 @@ Run a local Qwen model on a Mac mini and let several e3d agent harnesses share i
 This is the setup behind the e3d agents on a headless 24 GB Mac mini: an MLX server, a scheduler that gives each harness a
 time slice, launchd files that keep both running, and the guard rails that stop two jobs from locking up the GPU.
 
-```
- e3d-trade ─┐
- e3d-maps  ─┤  scheduler  ──►  Qwen server (MLX, 127.0.0.1:5050)  ──►  Apple GPU
- e3d-corp  ─┤  (one window       one request at a time, queue cap,
- e3d-pilot ─┘   at a time)       prompt cache, per-request LoRA adapter
-```
+![Four harnesses share one Qwen server on a 24 GB Mac mini: a scheduler gives each a window, one generation runs at a time](docs/img/e3d-qwen-diagram.png)
 
 ## What you get
 

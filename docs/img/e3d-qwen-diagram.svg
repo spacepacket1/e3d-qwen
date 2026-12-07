@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="627" viewBox="0 0 1200 627" font-family="-apple-system, 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6b7f"/></marker>
+  </defs>
+  <rect width="1200" height="627" fill="#0f1720"/>
+  <text x="60" y="78" font-size="38" font-weight="700" fill="#f2f6fa">Four projects. One Mac mini. One model.</text>
+  <text x="60" y="112" font-size="20" fill="#9fb0c3">24 GB, headless, about 1,400 calls a day, one job on the GPU at a time</text>
+
+  <!-- projects -->
+  <g font-size="21" font-weight="600" fill="#f2f6fa">
+    <rect x="60" y="160" width="230" height="64" rx="12" fill="#1b2735" stroke="#2f4258"/>
+    <text x="84" y="190">e3d-trade</text><text x="84" y="212" font-size="15" font-weight="400" fill="#9fb0c3">scout + harvest</text>
+    <rect x="60" y="244" width="230" height="64" rx="12" fill="#1b2735" stroke="#2f4258"/>
+    <text x="84" y="274">e3d-maps</text><text x="84" y="296" font-size="15" font-weight="400" fill="#9fb0c3">capital-flow predictions</text>
+    <rect x="60" y="328" width="230" height="64" rx="12" fill="#1b2735" stroke="#2f4258"/>
+    <text x="84" y="358">e3d-corp</text><text x="84" y="380" font-size="15" font-weight="400" fill="#9fb0c3">evidence + opportunities</text>
+    <rect x="60" y="412" width="230" height="64" rx="12" fill="#1b2735" stroke="#2f4258"/>
+    <text x="84" y="442">e3d-pilot</text><text x="84" y="464" font-size="15" font-weight="400" fill="#9fb0c3">nightly fleet discovery</text>
+  </g>
+
+  <!-- bus: every project queues into the scheduler -->
+  <g stroke="#5b6b7f" stroke-width="2.5" fill="none">
+    <path d="M290 192 H340"/><path d="M290 276 H340"/><path d="M290 360 H340"/><path d="M290 444 H340"/><path d="M340 192 V444"/>
+  </g>
+  <path d="M340 318 H392" stroke="#5b6b7f" stroke-width="2.5" fill="none" marker-end="url(#ah)"/>
+
+  <!-- scheduler -->
+  <rect x="396" y="196" width="310" height="260" rx="16" fill="#16324a" stroke="#3a86c8" stroke-width="2"/>
+  <text x="420" y="236" font-size="25" font-weight="700" fill="#f2f6fa">Scheduler</text>
+  <text x="420" y="262" font-size="16" fill="#a9c7e3">one project owns each time slice</text>
+  <g font-size="16" fill="#d6e6f5">
+    <text x="420" y="302">• one window at a time</text>
+    <text x="420" y="330">• at most once an hour</text>
+    <text x="420" y="358">• timeout kills the process group</text>
+    <text x="420" y="386">• touch MAINTENANCE to pause</text>
+  </g>
+  <rect x="420" y="404" width="262" height="34" rx="8" fill="#0f2233" stroke="#2b5d8a"/>
+  <text x="436" y="427" font-size="15" fill="#a9c7e3">no two heavy jobs ever overlap</text>
+
+  <path d="M706 326 H744" stroke="#5b6b7f" stroke-width="2.5" marker-end="url(#ah)"/>
+
+  <!-- server -->
+  <rect x="748" y="160" width="392" height="316" rx="16" fill="#1d2b22" stroke="#4aa36b" stroke-width="2"/>
+  <text x="772" y="200" font-size="25" font-weight="700" fill="#f2f6fa">Qwen server (MLX)</text>
+  <text x="772" y="226" font-size="16" fill="#b6dcc4">Qwen2.5-7B, 4-bit, loaded once</text>
+  <g font-size="17" fill="#dcefe2">
+    <rect x="772" y="248" width="348" height="40" rx="9" fill="#16221b" stroke="#2f6b46"/><text x="788" y="274">queue: one generation at a time</text>
+    <rect x="772" y="298" width="348" height="40" rx="9" fill="#16221b" stroke="#2f6b46"/><text x="788" y="324">prompt cache: repeat prompts skip prefill</text>
+    <rect x="772" y="348" width="348" height="40" rx="9" fill="#16221b" stroke="#2f6b46"/><text x="788" y="374">per-request LoRA adapter, one header</text>
+    <rect x="772" y="398" width="348" height="40" rx="9" fill="#16221b" stroke="#2f6b46"/><text x="788" y="424">loop guard stops runaway output</text>
+  </g>
+  <text x="772" y="462" font-size="15" fill="#b6dcc4">~4.5 GB after load, ~9 GB with a full cache</text>
+
+  <!-- footer stats -->
+  <g font-size="16" fill="#9fb0c3">
+    <text x="60" y="540">Cached prompt: 26.7 s the first time, 0.33 s when only the last line changes (9.7k tokens, clean install)</text>
+  </g>
+  <line x1="60" y1="568" x2="1140" y2="568" stroke="#24313f"/>
+  <text x="60" y="598" font-size="22" font-weight="700" fill="#f2f6fa">github.com/spacepacket1/e3d-qwen</text>
+  <text x="1140" y="598" font-size="18" fill="#9fb0c3" text-anchor="end">MIT  ·  Apple Silicon</text>
+</svg>
