@@ -1,7 +1,7 @@
 # Install on a Mac mini
 
 Requirements: Apple Silicon Mac (MLX needs it), macOS, Python 3.11–3.14 (3.14 is what this was run on), about
-6 GB of free memory for the 7B 4-bit model plus its prompt cache (the reference machine has 24 GB).
+9 GB of free memory for the 7B 4-bit model plus a full prompt cache (about 4.5 GB right after load) (the reference machine has 24 GB).
 
 ## 1. Preview, then install
 

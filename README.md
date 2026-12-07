@@ -14,8 +14,8 @@ time slice, launchd files that keep both running, and the guard rails that stop 
 
 ## What you get
 
-- **A Qwen server** (`server/`): Flask on top of `mlx_lm`. Defaults to `Qwen2.5-7B-Instruct-4bit` (about 6 GB of
-  memory with its prompt cache). Per-request LoRA adapters through the `X-Adapter-Path` header. Generation is
+- **A Qwen server** (`server/`): Flask on top of `mlx_lm`. Defaults to `Qwen2.5-7B-Instruct-4bit` (about 4.5 GB right after load, about 9 GB with a full
+  prompt cache). Per-request LoRA adapters through the `X-Adapter-Path` header. Generation is
   single-flight; when the queue is full (`LLM_MAX_QUEUE_DEPTH`, default 3) callers get a 503 instead of piling on.
   A repetition-loop guard stops runaway generations. It listens on `127.0.0.1` only.
 - **A window scheduler** (`scheduler/`): a TOML file says which job owns which minutes of the hour. Jobs run one at a
@@ -79,7 +79,7 @@ Each harness reads its own settings (API keys, instance names) from its own env 
 
 ## How the sharing works
 
-- **One generation at a time.** MLX on one GPU does not tolerate two heavy jobs at once; the server serializes
+- **One generation at a time.** Two heavy jobs on the GPU at once can crash the whole machine (a GPU firmware problem we hit on the reference Mac mini); the server serializes
   requests and the scheduler serializes jobs. Both exist on purpose.
 - **Windows, not a free-for-all.** Exclusive windows are matched in file order and the first match owns that minute. A
   later window never runs in its place because an earlier one already ran this hour.
