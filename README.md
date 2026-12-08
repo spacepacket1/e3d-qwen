@@ -85,6 +85,23 @@ Each harness reads its own settings (API keys, instance names) from its own env 
 - **Adapters.** The server answers with the base model until a request names an adapter. Each harness can ship its
   own LoRA adapter and select it per call. Adapters are not included in this repo (see below).
 
+## Adapters and the prompt cache
+
+KV computed under one LoRA adapter is not valid for another (the adapter changes the attention projections), so the
+cache never shares it:
+
+- Entries are keyed by the model plus an adapter *signature*: the adapter path and the weights file's modification time
+  and size. A request on a different adapter misses; it cannot pick up another adapter's prefix.
+- Promoting a retrained adapter at the same path changes the signature, so stale entries are never reused.
+- The base model has its own signature, so base-model and adapter entries stay separate.
+- Entries are not flushed on a swap. They share one LRU budget (`LLM_PROMPT_CACHE_MAX_TOKENS`, default 48,000 tokens,
+  least recently used evicted first), so a large entry for one adapter can evict another's.
+- A swap reloads the model with the new adapter (about 1.3-1.6 s on the reference machine); it is not a hot swap. The
+  scheduler runs one project's window at a time, so swaps are infrequent. The larger cost is a cold prefill when an
+  adapter's entry has been evicted.
+
+See `server/prompt_cache.py`.
+
 ## Running headless
 
 LaunchAgents start at login, not boot. For a Mac mini with no screen, turn on automatic login, and set
